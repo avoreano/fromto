@@ -3,12 +3,25 @@
 #include <queue>
 
 namespace {
+
 std::vector<int> reconstruir(const std::vector<int>& padre, int origen, int destino) {
     std::vector<int> camino;
     for (int v = destino; v != origen; v = padre[v]) camino.push_back(v);
     camino.push_back(origen);
     std::reverse(camino.begin(), camino.end());
     return camino;
+}
+
+bool visitar(const Grafo& grafo, int u, int destino, std::vector<int>& padre) {
+    if (u == destino) return true;
+    std::vector<int> vecinos;
+    grafo.vecinos(u, vecinos);
+    for (int v : vecinos) {
+        if (padre[v] != -1) continue;
+        padre[v] = u;
+        if (visitar(grafo, v, destino, padre)) return true;
+    }
+    return false;
 }
 
 }
@@ -32,4 +45,11 @@ std::vector<int> bfs(const Grafo& grafo, int origen, int destino) {
         }
     }
     return {};
+}
+
+std::vector<int> dfs(const Grafo& grafo, int origen, int destino) {
+    std::vector<int> padre(grafo.vertices(), -1);
+    padre[origen] = origen;
+    if (!visitar(grafo, origen, destino, padre)) return {};
+    return reconstruir(padre, origen, destino);
 }
