@@ -4,11 +4,17 @@
 #include "ListaAdyacencia.h"
 #include "ListaArcos.h"
 #include "MatrizAdyacencia.h"
+#include <chrono>
+#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <string>
 
 namespace {
+
+const int REPETICIONES = 11;
+
+using Algoritmo = std::vector<int> (*)(const Grafo&, int, int);
 
 std::unique_ptr<Grafo> crearGrafo(const std::string& tipo, int n) {
     if (tipo == "matriz") return std::make_unique<MatrizAdyacencia>(n);
@@ -17,17 +23,27 @@ std::unique_ptr<Grafo> crearGrafo(const std::string& tipo, int n) {
     return nullptr;
 }
 
-void mostrar(const std::string& algoritmo, const std::vector<int>& camino,
-             const Articulos& articulos) {
+void probar(const std::string& nombre, Algoritmo algoritmo, const Grafo& grafo,
+            int u, int v, const Articulos& articulos) {
+    std::vector<int> camino;
+    std::chrono::duration<double, std::milli> total{0};
+    for (int i = 0; i < REPETICIONES; ++i) {
+        auto inicio = std::chrono::steady_clock::now();
+        camino = algoritmo(grafo, u, v);
+        total += std::chrono::steady_clock::now() - inicio;
+    }
+
+    std::cout << '\n' << nombre;
     if (camino.empty()) {
-        std::cout << algoritmo << ": sin camino\n";
-        return;
+        std::cout << ": sin camino";
+    } else {
+        std::cout << " (" << camino.size() - 1 << " clics):";
+        for (size_t i = 0; i < camino.size(); ++i) {
+            std::cout << (i ? " -> " : " ") << articulos.nombre(camino[i]);
+        }
     }
-    std::cout << algoritmo << " (" << camino.size() - 1 << " clics):";
-    for (size_t i = 0; i < camino.size(); ++i) {
-        std::cout << (i ? " -> " : " ") << articulos.nombre(camino[i]);
-    }
-    std::cout << '\n';
+    std::cout << "\n>> " << nombre << " tiempo promedio: " << std::fixed
+              << std::setprecision(4) << total.count() / REPETICIONES << " ms\n";
 }
 
 void consultar(const Grafo& grafo, const Articulos& articulos) {
@@ -43,8 +59,8 @@ void consultar(const Grafo& grafo, const Articulos& articulos) {
             std::cout << "Articulo no encontrado: " << (u < 0 ? origen : destino) << '\n';
             continue;
         }
-        mostrar("BFS", bfs(grafo, u, v), articulos);
-        mostrar("DFS", dfs(grafo, u, v), articulos);
+        probar("BFS", bfs, grafo, u, v, articulos);
+        probar("DFS", dfs, grafo, u, v, articulos);
     }
 }
 
