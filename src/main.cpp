@@ -58,13 +58,18 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     std::unique_ptr<Grafo> grafo = crearGrafo(tipo, articulos.cantidad());
-    if (!grafo) {
-        std::cerr << "Uso: taller [matriz|lista|arcos]\n";
+    if (!grafo && tipo != "ninguno") {
+        std::cerr << "Uso: taller [matriz|lista|arcos|ninguno]\n";
         return 1;
     }
     if (!cargarEnlaces("data/enlaces.txt", articulos, grafo.get())) {
         std::cerr << "no se pudo leer el archivo data/enlaces.txt\n";
         return 1;
+    }
+    if (!grafo) {
+        std::cout << "no hay grafo presiona enter para salir.";
+        std::cin.get();
+        return 0;
     }
     consultar(*grafo, articulos);
 }
